@@ -4,6 +4,36 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Environment & Secrets (prevent pushing sensitive credentials) ###
+.env
+.env.*
+!.env.example
+*.local
+application-local.properties
+application-local.yml
+application-dev.properties
+application-dev.yml
+application-prod.properties
+application-prod.yml
+application-secret*.properties
+application-secret*.yml
+src/main/resources/application-local.*
+src/main/resources/application-dev.*
+src/main/resources/application-prod.*
+src/main/resources/application-secret*.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.crt
+
+### Logs & Local Backups ###
+logs/
+*.log
+*.sql.bak
+*.dump
+
 ### STS ###
 .apt_generated
 .classpath
@@ -31,3 +61,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### OS ###
+.DS_Store
+Thumbs.db
+desktop.ini
