@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -8,6 +8,21 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+api.interceptors.request.use((config) => {
+  try {
+    const raw = sessionStorage.getItem('sunshare_auth_user');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.authToken) {
+        config.headers.Authorization = `Bearer ${parsed.authToken}`;
+      }
+    }
+  } catch {
+    // Ignore sessionStorage parse issues
+  }
+  return config;
 });
 
 export function extractErrorMessage(error) {

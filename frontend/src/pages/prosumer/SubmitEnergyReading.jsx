@@ -33,6 +33,27 @@ export default function SubmitEnergyReading() {
   const effectiveInstallationId =
     values.installationId || (myInstallations[0]?.installationId ? String(myInstallations[0].installationId) : '');
 
+  const chosenIns = myInstallations.find(
+    (i) => i.installationId === Number(effectiveInstallationId)
+  );
+  let suspiciousGenerationWarning = '';
+  if (
+    chosenIns &&
+    chosenIns.capacityKw > 0 &&
+    values.periodStart &&
+    values.periodEnd &&
+    values.periodEnd >= values.periodStart &&
+    values.generationKwh !== ''
+  ) {
+    const days = Math.floor((new Date(values.periodEnd) - new Date(values.periodStart)) / 86400000) + 1;
+    const suspiciousLimit = chosenIns.capacityKw * 10 * days;
+    const physicalLimit = chosenIns.capacityKw * 24 * days;
+    const genNum = Number(values.generationKwh);
+    if (genNum > suspiciousLimit && genNum <= physicalLimit) {
+      suspiciousGenerationWarning = `Unusually high solar generation (${genNum.toFixed(1)} kWh exceeds ${suspiciousLimit.toFixed(1)} kWh heuristic for ${chosenIns.capacityKw} kW over ${days} day(s)). You can still submit for coordinator review.`;
+    }
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -56,9 +77,40 @@ export default function SubmitEnergyReading() {
     }
     if (values.gridExportKwh !== '' && Number(values.gridExportKwh) < 0) {
       nextErrors.gridExportKwh = 'Grid export cannot be negative.';
+    } else if (
+      values.gridExportKwh !== '' &&
+      values.generationKwh !== '' &&
+      Number(values.gridExportKwh) > Number(values.generationKwh)
+    ) {
+      nextErrors.gridExportKwh = 'Grid export cannot exceed total generation.';
     }
     if (values.selfConsumptionKwh !== '' && Number(values.selfConsumptionKwh) < 0) {
       nextErrors.selfConsumptionKwh = 'Self consumption cannot be negative.';
+    } else if (
+      values.selfConsumptionKwh !== '' &&
+      values.generationKwh !== '' &&
+      Number(values.selfConsumptionKwh) > Number(values.generationKwh)
+    ) {
+      nextErrors.selfConsumptionKwh = 'Self-consumption cannot exceed total generation.';
+    }
+
+    const chosenInsForCheck = myInstallations.find(
+      (i) => i.installationId === Number(effectiveInstallationId)
+    );
+    if (
+      chosenInsForCheck &&
+      chosenInsForCheck.capacityKw > 0 &&
+      values.periodStart &&
+      values.periodEnd &&
+      values.periodEnd >= values.periodStart &&
+      values.generationKwh !== ''
+    ) {
+      const msPerDay = 86400000;
+      const days = Math.floor((new Date(values.periodEnd) - new Date(values.periodStart)) / msPerDay) + 1;
+      const physicalMax = chosenInsForCheck.capacityKw * 24 * days;
+      if (Number(values.generationKwh) > physicalMax) {
+        nextErrors.generationKwh = `Generation exceeds physical maximum (${physicalMax.toFixed(1)} kWh) for ${chosenInsForCheck.capacityKw} kW over ${days} day(s).`;
+      }
     }
 
     setErrors(nextErrors);
@@ -105,6 +157,12 @@ export default function SubmitEnergyReading() {
       {submitError && (
         <div className="alert-banner alert-danger">
           <span>{submitError}</span>
+        </div>
+      )}
+
+      {suspiciousGenerationWarning && (
+        <div className="alert-banner alert-warning">
+          <span>{suspiciousGenerationWarning}</span>
         </div>
       )}
 

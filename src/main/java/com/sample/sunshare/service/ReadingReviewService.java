@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sample.sunshare.dao.ReadingReviewDAO;
 import com.sample.sunshare.dao.EnergyReadingDAO;
+import com.sample.sunshare.dao.NotificationDAO;
+import com.sample.sunshare.model.EnergyReading;
+import com.sample.sunshare.model.Notification;
 import com.sample.sunshare.model.ReadingReview;
 
 @Service
@@ -19,6 +22,9 @@ public class ReadingReviewService {
 
     @Autowired
     private EnergyReadingDAO energyReadingDAO;
+
+    @Autowired(required = false)
+    private NotificationDAO notificationDAO;
 
     // Get all reviews
     public List<ReadingReview> getAllReviews() {
@@ -89,6 +95,23 @@ public class ReadingReviewService {
         if (updated == 0) {
             throw new IllegalArgumentException(
                     "Reading not found or already reviewed");
+        }
+
+        if (notificationDAO != null) {
+            EnergyReading reading = energyReadingDAO.getReadingById(review.getReadingId());
+            if (reading != null) {
+                Notification note = new Notification();
+                note.setUserId(reading.getUserId());
+                note.setTitle("Reading " + status);
+                note.setMessage("APPROVED".equals(status)
+                        ? "Your reading #" + reading.getReadingId() + " (" + reading.getPeriodStart() + " to " + reading.getPeriodEnd() + ") was APPROVED."
+                        : "Your reading #" + reading.getReadingId() + " was REJECTED"
+                          + (review.getReviewComments() != null && !review.getReviewComments().isBlank()
+                             ? ": " + review.getReviewComments()
+                             : "."));
+                note.setNotificationType("APPROVED".equals(status) ? "READING_APPROVED" : "READING_REJECTED");
+                notificationDAO.addNotification(note);
+            }
         }
 
         return result;

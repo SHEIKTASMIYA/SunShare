@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.User;
+import com.sample.sunshare.service.AuthTokenService;
 import com.sample.sunshare.service.UserService;
 
 @RestController
@@ -16,6 +17,9 @@ public class AuthController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private AuthTokenService authTokenService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
@@ -34,6 +38,7 @@ public class AuthController {
                         .body("Account is INACTIVE. Contact your Cooperative Coordinator.");
             }
 
+            user.setAuthToken(authTokenService.issueToken(user));
             return ResponseEntity.ok(user);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -60,6 +65,7 @@ public class AuthController {
                     : payload.get("passwordHash");
 
             User created = userService.registerAndReturn(user, rawPassword);
+            created.setAuthToken(authTokenService.issueToken(created));
             return ResponseEntity.ok(created);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

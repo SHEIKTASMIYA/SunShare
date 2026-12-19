@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.CommunityPost;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
+import com.sample.sunshare.security.ForbiddenException;
 import com.sample.sunshare.service.CommunityPostService;
 
 @RestController
@@ -51,6 +54,8 @@ public class CommunityPostController {
 
     @PostMapping
     public ResponseEntity<String> addPost(@RequestBody CommunityPost post) {
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        post.setCreatedBy(caller.userId());
         try {
             communityPostService.addPost(post);
             return ResponseEntity.ok("Community post created successfully");
@@ -63,6 +68,17 @@ public class CommunityPostController {
     public ResponseEntity<String> updatePost(
             @PathVariable long id,
             @RequestBody CommunityPost post) {
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        CommunityPost existing = communityPostService.getPostById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (existing.getCreatedBy() != caller.userId() && !caller.isCoordinator()) {
+            throw new ForbiddenException("You do not own this community post.");
+        }
+        if (!caller.isCoordinator()) {
+            post.setCreatedBy(existing.getCreatedBy());
+        }
         try {
             int result = communityPostService.updatePost(id, post);
 
@@ -80,6 +96,7 @@ public class CommunityPostController {
     public ResponseEntity<String> updatePostStatus(
             @PathVariable long id,
             @RequestParam String status) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             int result = communityPostService.updatePostStatus(id, status);
 
@@ -95,6 +112,14 @@ public class CommunityPostController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deletePost(@PathVariable long id) {
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        CommunityPost existing = communityPostService.getPostById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (existing.getCreatedBy() != caller.userId() && !caller.isCoordinator()) {
+            throw new ForbiddenException("You do not own this community post.");
+        }
         try {
             int result = communityPostService.deletePost(id);
 

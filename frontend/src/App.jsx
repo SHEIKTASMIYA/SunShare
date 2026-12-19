@@ -11,7 +11,8 @@ import ProsumerLayout from './layouts/ProsumerLayout';
 import MemberLayout from './layouts/MemberLayout';
 import CoordinatorLayout from './layouts/CoordinatorLayout';
 
-// Auth Pages
+// Public & Auth Pages
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 
@@ -46,6 +47,7 @@ import ReportsPage from './pages/coordinator/ReportsPage';
 
 // Shared Pages
 import MyReadingsPage from './pages/common/MyReadingsPage';
+import AiInsightsPage from './pages/common/AiInsightsPage';
 import CommunityBoard from './pages/common/CommunityBoard';
 import NotificationsPage from './pages/common/NotificationsPage';
 import ProfilePage from './pages/common/ProfilePage';
@@ -62,7 +64,7 @@ export default function App() {
       <AppDataProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<RootRedirect />} />
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
@@ -84,6 +86,7 @@ export default function App() {
               <Route path="offers" element={<EnergyOffers />} />
               <Route path="requests" element={<EnergyRequests />} />
               <Route path="analytics" element={<EnergyAnalytics />} />
+              <Route path="ai-insights" element={<AiInsightsPage />} />
               <Route path="community-board" element={<CommunityBoard />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="profile" element={<ProfilePage />} />
@@ -105,6 +108,7 @@ export default function App() {
               <Route path="requests" element={<EnergyRequests />} />
               <Route path="offers" element={<AvailableOffers />} />
               <Route path="analytics" element={<ConsumptionAnalytics />} />
+              <Route path="ai-insights" element={<AiInsightsPage />} />
               <Route path="community-board" element={<CommunityBoard />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="profile" element={<ProfilePage />} />
@@ -130,6 +134,7 @@ export default function App() {
               <Route path="requests" element={<CoordinatorRequests />} />
               <Route path="allocations" element={<EnergyAllocations />} />
               <Route path="analytics" element={<CommunityAnalytics />} />
+              <Route path="ai-insights" element={<AiInsightsPage />} />
               <Route path="moderation" element={<CommunityBoard moderationMode />} />
               <Route path="environmental" element={<EnvironmentalAnalytics />} />
               <Route path="reports" element={<ReportsPage />} />

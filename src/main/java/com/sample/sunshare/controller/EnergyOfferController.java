@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.EnergyOffer;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
+import com.sample.sunshare.security.ForbiddenException;
 import com.sample.sunshare.service.EnergyOfferService;
 
 @RestController
@@ -21,6 +24,11 @@ public class EnergyOfferController {
     @PostMapping
     public ResponseEntity<String> createOffer(
             @RequestBody EnergyOffer offer) {
+
+        AuthenticatedUser caller = AuthContextHolder.requireAnyRole("PROSUMER", "COORDINATOR");
+        if (!caller.isCoordinator()) {
+            offer.setUserId(caller.userId());
+        }
 
         try {
             String result = energyOfferService.createOffer(offer);
@@ -58,6 +66,7 @@ public class EnergyOfferController {
     public List<EnergyOffer> getOffersByUser(
             @PathVariable long userId) {
 
+        AuthContextHolder.requireSelfOrCoordinator(userId);
         return energyOfferService.getOffersByUser(userId);
     }
 
@@ -74,6 +83,15 @@ public class EnergyOfferController {
     public ResponseEntity<String> updateOfferStatus(
             @PathVariable long id,
             @RequestParam String status) {
+
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        EnergyOffer existing = energyOfferService.getOfferById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (existing.getUserId() != caller.userId() && !caller.isCoordinator()) {
+            throw new ForbiddenException("You do not own this energy offer.");
+        }
 
         try {
             String result =

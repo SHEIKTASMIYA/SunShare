@@ -87,7 +87,7 @@ export default function CoordinatorDashboard() {
     }));
 
   const totalApprovedGen = approvedReadings.reduce((s, r) => s + (r.generationKwh || 0), 0);
-  const totalCommunityConsumption = readings.reduce((s, r) => s + (r.consumptionKwh || 0), 0);
+  const totalCommunityConsumption = approvedReadings.reduce((s, r) => s + (r.consumptionKwh || 0), 0);
   const activeAllocations = allocations.filter((a) => a.status !== 'CANCELLED');
 
   const highVarianceReadings = readings.filter(

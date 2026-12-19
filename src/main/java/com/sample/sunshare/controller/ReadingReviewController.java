@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.ReadingReview;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
 import com.sample.sunshare.service.ReadingReviewService;
 
 @RestController
@@ -54,6 +56,8 @@ public class ReadingReviewController {
     // Add review
     @PostMapping
     public ResponseEntity<?> addReview(@RequestBody ReadingReview review) {
+        AuthenticatedUser coordinator = AuthContextHolder.requireAnyRole("COORDINATOR");
+        review.setCoordinatorId(coordinator.userId());
         try {
             readingReviewService.addReview(review);
             return ResponseEntity.ok("Reading review submitted successfully");

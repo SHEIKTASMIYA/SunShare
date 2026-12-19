@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.Community;
+import com.sample.sunshare.security.AuthContextHolder;
 import com.sample.sunshare.service.CommunityService;
 
 @RestController
@@ -42,6 +43,7 @@ public class CommunityController {
     // Create community
     @PostMapping
     public ResponseEntity<?> addCommunity(@RequestBody Community community) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             communityService.addCommunity(community);
             return ResponseEntity.ok("Community created successfully");
@@ -56,6 +58,7 @@ public class CommunityController {
     public ResponseEntity<?> updateCommunity(
             @PathVariable long id,
             @RequestBody Community community) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             communityService.updateCommunity(id, community);
             return ResponseEntity.ok("Community updated successfully");
@@ -68,6 +71,7 @@ public class CommunityController {
     // Delete community
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteCommunity(@PathVariable long id) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             communityService.deleteCommunity(id);
             return ResponseEntity.ok("Community deleted successfully");

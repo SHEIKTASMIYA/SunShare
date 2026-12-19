@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.EnergyAllocation;
+import com.sample.sunshare.security.AuthContextHolder;
 import com.sample.sunshare.service.EnergyAllocationService;
 
 @RestController
@@ -21,7 +22,7 @@ public class EnergyAllocationController {
     @PostMapping
     public ResponseEntity<String> createAllocation(
             @RequestBody EnergyAllocation allocation) {
-
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             String result =
                     energyAllocationService.createAllocation(allocation);
@@ -76,7 +77,7 @@ public class EnergyAllocationController {
     public ResponseEntity<String> updateAllocationStatus(
             @PathVariable long id,
             @RequestParam String status) {
-
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             String result =
                     energyAllocationService.updateAllocationStatus(

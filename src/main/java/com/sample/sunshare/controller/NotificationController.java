@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.Notification;
+import com.sample.sunshare.security.AuthContextHolder;
 import com.sample.sunshare.service.NotificationService;
 
 @RestController
@@ -28,6 +29,7 @@ public class NotificationController {
 
     @GetMapping("/user/{userId}")
     public List<Notification> getNotificationsByUser(@PathVariable long userId) {
+        AuthContextHolder.requireSelfOrCoordinator(userId);
         return notificationService.getNotificationsByUser(userId);
     }
 
@@ -40,12 +42,19 @@ public class NotificationController {
     public String updateNotificationStatus(
             @PathVariable long id,
             @RequestParam String status) {
-
+        Notification existing = notificationService.getNotificationById(id);
+        if (existing != null) {
+            AuthContextHolder.requireSelfOrCoordinator(existing.getUserId());
+        }
         return notificationService.updateNotificationStatus(id, status);
     }
 
     @DeleteMapping("/{id}")
     public String deleteNotification(@PathVariable long id) {
+        Notification existing = notificationService.getNotificationById(id);
+        if (existing != null) {
+            AuthContextHolder.requireSelfOrCoordinator(existing.getUserId());
+        }
         return notificationService.deleteNotification(id);
     }
 }

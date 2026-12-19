@@ -6,6 +6,11 @@ export const userService = {
     return data;
   },
 
+  async getDirectory() {
+    const { data } = await api.get('/api/users/directory');
+    return data;
+  },
+
   async getById(id) {
     const { data } = await api.get(`/api/users/${id}`);
     return data;

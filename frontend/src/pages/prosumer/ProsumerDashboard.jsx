@@ -45,19 +45,20 @@ export default function ProsumerDashboard() {
   const { installations, readings, offers, emissionFactors, userSurplus, userAnalytics } = useAppData();
   const navigate = useNavigate();
 
-  const activeFactor = emissionFactors[0]?.factorValue ?? 0.71;
+  const activeFactor = emissionFactors[0]?.factorValue ?? null;
 
   const myInstallations = installations.filter((i) => i.userId === user?.userId);
   const myReadings = readings.filter((r) => r.userId === user?.userId);
+  const myApprovedReadings = myReadings.filter((r) => r.status === 'APPROVED');
   const myOffers = offers.filter((o) => o.userId === user?.userId);
-  const monthlySeries = buildMonthlyReadingSeries(myReadings);
+  const monthlySeries = buildMonthlyReadingSeries(myApprovedReadings, true);
 
   const totalGeneration =
     userAnalytics?.total_generation ??
-    myReadings.reduce((acc, r) => acc + (r.generationKwh || 0), 0);
+    myApprovedReadings.reduce((acc, r) => acc + (r.generationKwh || 0), 0);
   const totalConsumption =
     userAnalytics?.total_consumption ??
-    myReadings.reduce((acc, r) => acc + (r.consumptionKwh || 0), 0);
+    myApprovedReadings.reduce((acc, r) => acc + (r.consumptionKwh || 0), 0);
   const estimatedSurplus =
     userSurplus?.surplusKwh ?? Math.max(0, totalGeneration - totalConsumption);
   const pendingCount = myReadings.filter((r) => r.status === 'PENDING').length;
@@ -419,8 +420,16 @@ export default function ProsumerDashboard() {
           <div className="alert-banner alert-info">
             <Leaf size={18} style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong>Estimated CO₂ Offset:</strong> Your logged solar generation represents roughly{' '}
-              <strong>{formatNumber(estimateCo2AvoidedKg(totalGeneration, activeFactor), 1)} kg CO₂e</strong> avoided (using {activeFactor} {emissionFactors[0]?.unit || 'kg CO2e/kWh'}).
+              <strong>Estimated CO₂ Offset:</strong>{' '}
+              {activeFactor !== null ? (
+                <>
+                  Your approved solar generation represents roughly{' '}
+                  <strong>{formatNumber(estimateCo2AvoidedKg(totalGeneration, activeFactor), 1)} kg CO₂e</strong> avoided (using{' '}
+                  {activeFactor} {emissionFactors[0]?.unit || 'kg CO2e/kWh'}).
+                </>
+              ) : (
+                'No emission factor configured for CO₂ offset estimation.'
+              )}
             </div>
           </div>
         </div>

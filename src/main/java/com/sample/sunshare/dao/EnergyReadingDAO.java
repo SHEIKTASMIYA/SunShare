@@ -48,6 +48,16 @@ public class EnergyReadingDAO {
                 userId);
     }
 
+    // Get readings by installation ID
+    public List<EnergyReading> getReadingsByInstallation(long installationId) {
+
+        String sql = "SELECT * FROM energy_readings WHERE installation_id = ? ORDER BY period_start ASC";
+
+        return jdbcTemplate.query(sql,
+                BeanPropertyRowMapper.newInstance(EnergyReading.class),
+                installationId);
+    }
+
     // Submit energy reading
     public int addReading(EnergyReading reading) {
 
@@ -101,6 +111,44 @@ public class EnergyReadingDAO {
                    + "WHERE reading_id = ? AND status = 'PENDING'";
 
         return jdbcTemplate.update(sql, readingId);
+    }
+
+    // Check duplicate MEMBER_METER reading for the same user and period
+    public boolean existsMemberMeterReading(long userId, java.time.LocalDate periodStart, java.time.LocalDate periodEnd) {
+        String sql = "SELECT COUNT(*) FROM energy_readings "
+                + "WHERE user_id = ? AND reading_source = 'MEMBER_METER' "
+                + "AND status IN ('PENDING', 'APPROVED') "
+                + "AND period_start = ? AND period_end = ?";
+        Integer count = jdbcTemplate.queryForObject(
+                sql, Integer.class, userId, Date.valueOf(periodStart), Date.valueOf(periodEnd));
+        return count != null && count > 0;
+    }
+
+    // Check overlapping active (PENDING or APPROVED) readings for same user, source, and installation
+    public boolean existsOverlappingReading(
+            long userId,
+            String readingSource,
+            Long installationId,
+            java.time.LocalDate periodStart,
+            java.time.LocalDate periodEnd) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM energy_readings "
+                + "WHERE user_id = ? AND reading_source = ? "
+                + "AND status IN ('PENDING', 'APPROVED') "
+                + "AND period_start <= ? AND period_end >= ? ");
+        java.util.ArrayList<Object> params = new java.util.ArrayList<>();
+        params.add(userId);
+        params.add(readingSource);
+        params.add(Date.valueOf(periodEnd));
+        params.add(Date.valueOf(periodStart));
+        if (installationId != null) {
+            sql.append("AND installation_id = ?");
+            params.add(installationId);
+        } else {
+            sql.append("AND installation_id IS NULL");
+        }
+        Integer count = jdbcTemplate.queryForObject(sql.toString(), Integer.class, params.toArray());
+        return count != null && count > 0;
     }
 
 }

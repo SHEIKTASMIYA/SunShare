@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.EmissionFactor;
+import com.sample.sunshare.security.AuthContextHolder;
 import com.sample.sunshare.service.EmissionFactorService;
 
 @RestController
@@ -47,6 +48,7 @@ public class EmissionFactorController {
     @PostMapping
     public ResponseEntity<String> addFactor(
             @RequestBody EmissionFactor factor) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             emissionFactorService.addFactor(factor);
             return ResponseEntity.ok("Emission factor created successfully");
@@ -60,6 +62,7 @@ public class EmissionFactorController {
     public ResponseEntity<String> updateFactor(
             @PathVariable long id,
             @RequestBody EmissionFactor factor) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             int result = emissionFactorService.updateFactor(id, factor);
 
@@ -76,6 +79,7 @@ public class EmissionFactorController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteFactor(@PathVariable long id) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             int result = emissionFactorService.deleteFactor(id);
 

@@ -33,6 +33,16 @@ logs/
 *.log
 *.sql.bak
 *.dump
+sunshare_backup.sql
+
+### Duplicate / Large Local Archives & Caches ###
+/backend/
+datasets/HomeC.csv.zip
+datasets/household_power_consumption.txt.zip
+datasets/sunshare-ml.zip
+datasets/sunshare-ml/outputs/
+**/__pycache__/
+*.pyc
 
 ### STS ###
 .apt_generated
