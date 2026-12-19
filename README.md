@@ -475,6 +475,40 @@ All `/api/**` endpoints require `Authorization: Bearer <token>` except `POST /ap
 
 ### Community Opportunity Board
 ![Community Initiatives Board](docs/screenshots/community-board.png)
+<img width="505" height="517" alt="image" src="https://github.com/user-attachments/assets/9bb11406-b23b-41b1-a82a-301467b1e163" />
+
+
+### Registration Page
+<img width="1600" height="768" alt="image" src="https://github.com/user-attachments/assets/999773f4-56c7-4270-aff0-09e973152f89" />
+
+
+### Prosumer Dashboard
+<img width="1600" height="866" alt="image" src="https://github.com/user-attachments/assets/712b7d1c-d5d0-4762-a3d0-ecd972bbccd5" />
+
+
+### Community Member Dashboard
+<img width="1600" height="862" alt="image" src="https://github.com/user-attachments/assets/a0ba9fd3-ec54-4c8d-864f-82919275a3ad" />
+
+
+### Coordinator Dashboard
+<img width="1600" height="861" alt="image" src="https://github.com/user-attachments/assets/e070b838-3e3f-4b71-9412-789ada334207" />
+
+
+### Solar Installation Management
+<img width="1600" height="862" alt="image" src="https://github.com/user-attachments/assets/10a6c4e4-2cbc-4d9a-a2aa-50e0f21b8ff6" />
+
+
+### Pending Readings & Coordinator Approval
+<img width="1600" height="798" alt="image" src="https://github.com/user-attachments/assets/fc9bd5bb-be2f-4a70-85c6-88206544b526" />
+
+
+### Energy Analytics
+<img width="1600" height="856" alt="image" src="https://github.com/user-attachments/assets/83101c37-e47b-46ab-bbe2-a5bd0a1f851c" />
+
+
+### Community Opportunity Board
+<img width="1600" height="860" alt="image" src="https://github.com/user-attachments/assets/09fdc831-f75a-4488-ab1c-662b9fe52b12" />
+
 
 ---
 
