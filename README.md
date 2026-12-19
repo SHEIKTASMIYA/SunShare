@@ -450,6 +450,31 @@ All `/api/**` endpoints require `Authorization: Bearer <token>` except `POST /ap
 ## 15. Screenshots and User Interface
 
 ### Login Page
+![Login Page](docs/screenshots/login.png)
+
+### Registration Page
+![Registration Page](docs/screenshots/register.png)
+
+### Prosumer Dashboard
+![Prosumer Dashboard](docs/screenshots/prosumer-dashboard.png)
+
+### Community Member Dashboard
+![Community Member Dashboard](docs/screenshots/member-dashboard.png)
+
+### Coordinator Dashboard
+![Coordinator Dashboard](docs/screenshots/coordinator-dashboard.png)
+
+### Solar Installation Management
+![Solar Installation Management](docs/screenshots/installations.png)
+
+### Pending Readings & Coordinator Approval
+![Pending Reading Approvals](docs/screenshots/pending-readings.png)
+
+### Energy Analytics
+![Prosumer Energy Analytics](docs/screenshots/analytics.png)
+
+### Community Opportunity Board
+![Community Initiatives Board](docs/screenshots/community-board.png)
 <img width="505" height="517" alt="image" src="https://github.com/user-attachments/assets/9bb11406-b23b-41b1-a82a-301467b1e163" />
 
 

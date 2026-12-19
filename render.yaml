@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: sunshare-ml
+    runtime: docker
+    plan: free
+    dockerfilePath: ./datasets/sunshare-ml/Dockerfile
+    dockerContext: ./datasets/sunshare-ml
+    healthCheckPath: /health
+    envVars:
+      - key: SUNSHARE_ENV
+        value: production
+      - key: SUNSHARE_REQUIRE_API_KEY
+        value: "true"
+      - key: SUNSHARE_INTERNAL_API_KEY
+        sync: false
+
+  - type: web
+    name: sunshare-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SUNSHARE_AUTH_TOKEN_SECRET
+        generateValue: true
+      - key: SUNSHARE_ML_BASE_URL
+        sync: false
+      - key: SUNSHARE_INTERNAL_API_KEY
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

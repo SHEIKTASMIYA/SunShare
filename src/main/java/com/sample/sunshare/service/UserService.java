@@ -8,6 +8,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.sample.sunshare.dao.UserDAO;
+import com.sample.sunshare.dto.UserAdminDTO;
+import com.sample.sunshare.dto.UserDirectoryDTO;
+import com.sample.sunshare.dto.UserProfileDTO;
 import com.sample.sunshare.model.User;
 
 @Service
@@ -25,8 +28,26 @@ public class UserService {
         return userDAO.getAllUsers();
     }
 
+    public List<UserAdminDTO> getAllAdminUsers() {
+        return userDAO.getAllUsers().stream()
+                .map(UserAdminDTO::fromUser)
+                .toList();
+    }
+
+    public List<UserDirectoryDTO> getUserDirectory() {
+        return userDAO.getAllUsers().stream()
+                .filter(u -> !"INACTIVE".equalsIgnoreCase(u.getAccountStatus()))
+                .map(u -> new UserDirectoryDTO(u.getUserId(), u.getFullName()))
+                .toList();
+    }
+
     public User getUserById(long id) {
         return userDAO.getUserById(id);
+    }
+
+    public UserProfileDTO getProfileById(long id) {
+        User user = userDAO.getUserById(id);
+        return user != null ? UserProfileDTO.fromUser(user) : null;
     }
 
     public int addUser(User user) {

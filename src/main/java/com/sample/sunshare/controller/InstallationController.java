@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.Installation;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
+import com.sample.sunshare.security.ForbiddenException;
 import com.sample.sunshare.service.InstallationService;
 
 @RestController
@@ -35,6 +38,7 @@ public class InstallationController {
             return ResponseEntity.notFound().build();
         }
 
+        AuthContextHolder.requireSelfOrCoordinator(installation.getUserId());
         return ResponseEntity.ok(installation);
     }
 
@@ -42,6 +46,11 @@ public class InstallationController {
     @PostMapping
     public ResponseEntity<String> addInstallation(
             @RequestBody Installation installation) {
+
+        AuthenticatedUser caller = AuthContextHolder.requireAnyRole("PROSUMER", "COORDINATOR");
+        if (!caller.isCoordinator()) {
+            installation.setUserId(caller.userId());
+        }
 
         try {
             int result =
@@ -65,7 +74,19 @@ public class InstallationController {
             @PathVariable long id,
             @RequestBody Installation installation) {
 
+        AuthenticatedUser caller = AuthContextHolder.requireAnyRole("PROSUMER", "COORDINATOR");
+        Installation existing = installationService.getInstallationById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (existing.getUserId() != caller.userId() && !caller.isCoordinator()) {
+            throw new ForbiddenException("You do not own this installation.");
+        }
+
         installation.setInstallationId(id);
+        if (!caller.isCoordinator()) {
+            installation.setUserId(existing.getUserId());
+        }
 
         try {
             int result =
@@ -87,6 +108,7 @@ public class InstallationController {
     public List<Installation> getInstallationsByUser(
             @PathVariable long userId) {
 
+        AuthContextHolder.requireSelfOrCoordinator(userId);
         return installationService.getInstallationsByUser(userId);
     }
 
@@ -100,6 +122,15 @@ public class InstallationController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteInstallation(
             @PathVariable long id) {
+
+        AuthenticatedUser caller = AuthContextHolder.requireAnyRole("PROSUMER", "COORDINATOR");
+        Installation existing = installationService.getInstallationById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (existing.getUserId() != caller.userId() && !caller.isCoordinator()) {
+            throw new ForbiddenException("You do not own this installation.");
+        }
 
         try {
             int result = installationService.deleteInstallation(id);

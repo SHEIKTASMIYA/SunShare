@@ -89,5 +89,14 @@ public class EnergyRequestDAO {
 
         return jdbcTemplate.update(sql, status, requestId);
     }
+
+    // Check duplicate active (PENDING/APPROVED) request for same user, community, and date
+    public boolean existsActiveRequest(long userId, long communityId, java.sql.Date requestDate) {
+        String sql = "SELECT COUNT(*) FROM energy_requests "
+                + "WHERE user_id = ? AND community_id = ? AND request_date = ? "
+                + "AND status IN ('PENDING', 'APPROVED')";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId, communityId, requestDate);
+        return count != null && count > 0;
+    }
 }
 

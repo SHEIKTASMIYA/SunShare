@@ -377,30 +377,19 @@ export function AppDataProvider({ children }) {
   // Reading Reviews (`reading_reviews` + updates `energy_readings.status` transactionally)
   const reviewReading = useCallback(
     async (readingId, reviewStatus, reviewComments, coordinator) => {
-      const target = readings.find((r) => r.readingId === Number(readingId));
       await readingService.submitReview({
         readingId: Number(readingId),
         coordinatorId: coordinator.userId,
         reviewStatus,
         reviewComments: reviewComments || '',
       });
-      if (target) {
-        await pushNotification(
-          target.userId,
-          `Reading ${reviewStatus}`,
-          reviewStatus === 'APPROVED'
-            ? `Your reading #${target.readingId} (${target.periodStart} to ${target.periodEnd}) was APPROVED.`
-            : `Your reading #${target.readingId} was REJECTED: ${reviewComments}`,
-          reviewStatus === 'APPROVED' ? 'READING_APPROVED' : 'READING_REJECTED'
-        );
-      }
       await refreshData();
       showToast(
         `Reading #${readingId} marked as ${reviewStatus}.`,
         reviewStatus === 'APPROVED' ? 'success' : 'warning'
       );
     },
-    [readings, pushNotification, refreshData, showToast]
+    [refreshData, showToast]
   );
 
   // Energy Offers (`energy_offers`)

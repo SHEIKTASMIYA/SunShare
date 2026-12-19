@@ -35,7 +35,11 @@ export const authService = {
   },
 
   saveSessionUser(user) {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    const existing = this.getCurrentUser();
+    const merged = user?.authToken
+      ? user
+      : { ...user, authToken: existing?.authToken || null };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(merged));
   },
 
   logout() {

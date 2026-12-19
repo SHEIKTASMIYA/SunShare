@@ -8,11 +8,24 @@ export function AuthProvider({ children }) {
   const [usersList, setUsersList] = useState([]);
   const [authLoading, setAuthLoading] = useState(() => Boolean(authService.getCurrentUser()?.userId));
 
-  const refreshUsers = useCallback(async () => {
+  const refreshUsers = useCallback(async (roleOverride) => {
     try {
-      const list = await userService.getAll();
-      setUsersList(Array.isArray(list) ? list : []);
-      return list;
+      const activeRole = roleOverride || authService.getCurrentUser()?.role;
+      if (activeRole === 'COORDINATOR') {
+        const list = await userService.getAll();
+        setUsersList(Array.isArray(list) ? list : []);
+        return list;
+      }
+      const directory = await userService.getDirectory();
+      const normalized = Array.isArray(directory)
+        ? directory.map((u) => ({
+            userId: u.userId,
+            displayName: u.displayName,
+            fullName: u.displayName,
+          }))
+        : [];
+      setUsersList(normalized);
+      return normalized;
     } catch {
       return [];
     }
@@ -36,7 +49,7 @@ export function AuthProvider({ children }) {
         } else {
           authService.saveSessionUser(fresh);
           setUser(fresh);
-          await refreshUsers();
+          await refreshUsers(fresh.role);
         }
       } catch (err) {
         if (!active) return;
@@ -58,7 +71,7 @@ export function AuthProvider({ children }) {
     async (credentials) => {
       const signedInUser = await authService.login(credentials);
       setUser(signedInUser);
-      await refreshUsers();
+      await refreshUsers(signedInUser?.role);
       return signedInUser;
     },
     [refreshUsers]
@@ -68,7 +81,7 @@ export function AuthProvider({ children }) {
     async (payload) => {
       const createdUser = await authService.register(payload);
       setUser(createdUser);
-      await refreshUsers();
+      await refreshUsers(createdUser?.role);
       return { user: createdUser };
     },
     [refreshUsers]

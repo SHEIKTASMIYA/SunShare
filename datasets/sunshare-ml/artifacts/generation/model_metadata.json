@@ -1,0 +1,117 @@
+{
+  "model_name": "SunShare Weather-Based Solar Generation Prediction (Daily Prototype)",
+  "model_version": "1.0.0",
+  "model_type": "RandomForestRegressor (SimpleImputer Pipeline)",
+  "training_dataset": "Plant_1 & Plant_2 Generation + Weather Sensor Data",
+  "training_date": "2026-12-18T17:57:15.762363+00:00",
+  "live_inference_mode": "rf_daily_scaled_monthly_prototype (or physics PR fallback for capacities outside training range)",
+  "production_ready": false,
+  "ordered_features": [
+    "installation_capacity_kw",
+    "daily_irradiation_kwh_m2",
+    "ambient_temp_mean_c",
+    "module_temp_mean_c",
+    "ambient_temp_max_c",
+    "daylight_hours",
+    "module_minus_ambient_c"
+  ],
+  "no_module_temp_features": [
+    "installation_capacity_kw",
+    "daily_irradiation_kwh_m2",
+    "ambient_temp_mean_c",
+    "ambient_temp_max_c",
+    "daylight_hours"
+  ],
+  "units": "AC_POWER in kW -> integrated kWh/day; IRRADIATION assumed kW/m^2 -> kWh/m^2/day; temperatures in deg C",
+  "training_capacity_range_kw": [
+    1000.49,
+    1324.13
+  ],
+  "estimated_performance_ratio_pr": 1.0,
+  "mean_specific_yield_kwh_per_kw_day": 5.6111,
+  "specific_yield_by_plant_train": {
+    "Plant_1": 5.585,
+    "Plant_2": 5.644
+  },
+  "data_quality": {
+    "plants": [
+      {
+        "plant_label": "Plant_1",
+        "plant_id": 4135001,
+        "gen_source": "Plant_1_Generation_Data.csv.zip:Plant_1_Generation_Data.csv",
+        "wx_source": "Plant_1_Weather_Sensor_Data.csv",
+        "gen_rows": 68778,
+        "wx_rows": 3182,
+        "merged_rows": 68774,
+        "inverters": 22,
+        "dates": 34,
+        "date_start": "2020-05-15 00:00:00",
+        "date_end": "2020-06-17 23:45:00",
+        "dc_ac_median_ratio": 10.2202,
+        "daytime_zero_ac_intervals": 63,
+        "daily_rows_total": 748,
+        "daily_rows_usable": 681
+      },
+      {
+        "plant_label": "Plant_2",
+        "plant_id": 4136001,
+        "gen_source": "Plant_2_Generation_Data.csv.zip:Plant_2_Generation_Data.csv",
+        "wx_source": "Plant_2_Weather_Sensor_Data.csv",
+        "gen_rows": 67698,
+        "wx_rows": 3259,
+        "merged_rows": 67698,
+        "inverters": 22,
+        "dates": 34,
+        "date_start": "2020-05-15 00:00:00",
+        "date_end": "2020-06-17 23:45:00",
+        "dc_ac_median_ratio": 1.022,
+        "daytime_zero_ac_intervals": 3774,
+        "daily_rows_total": 716,
+        "daily_rows_usable": 531
+      }
+    ],
+    "total_inverter_day_rows": 1464,
+    "usable_inverter_day_rows": 1212,
+    "excluded_inverter_day_rows": 252,
+    "exclusion_breakdown": {
+      "usable": 1212,
+      "excluded_major_daytime_outage": 171,
+      "excluded_partial_day": 81
+    }
+  },
+  "split_strategy": "chronological by date across both plants: train < 2020-06-07 (786 inverter-days, 23 dates); test >= 2020-06-07 (426 inverter-days, 11 dates)",
+  "metrics_test": {
+    "rf_full_with_module_temp": {
+      "mae_kwh": 483.366,
+      "rmse_kwh": 641.219,
+      "r2": 0.812,
+      "n_samples": 426
+    },
+    "rf_without_module_temp": {
+      "mae_kwh": 491.565,
+      "rmse_kwh": 656.825,
+      "r2": 0.8028,
+      "n_samples": 426
+    },
+    "baseline_physics_pr": {
+      "mae_kwh": 475.472,
+      "rmse_kwh": 581.661,
+      "r2": 0.8453,
+      "n_samples": 426
+    },
+    "baseline_mean_specific_yield": {
+      "mae_kwh": 1330.396,
+      "rmse_kwh": 1559.922,
+      "r2": -0.1125,
+      "n_samples": 426
+    }
+  },
+  "limitations": [
+    "Datasets span ONLY 34 days (2020-05-15 to 2020-06-17); zero full-year/seasonal coverage.",
+    "Plant 1 DC_POWER is scaled ~10x relative to AC_POWER/DAILY_YIELD; AC_POWER * 0.25h was verified and used instead.",
+    "IRRADIATION column has no explicit unit header; kW/m^2 is inferred from peak values (~1.10\u20131.22).",
+    "Plant 2 exhibits 3,774 daytime intervals with AC_POWER==0 (outages/dropouts), excluded from clean training.",
+    "Training inverters are utility-scale (~1,100\u20131,400 kW proxy); small residential rooftops (e.g., 3\u201310 kW) extrapolate outside tree capacity range and automatically use the physics PR fallback!",
+    "Weather forecasts have limited horizons and cannot accurately forecast an entire future month."
+  ]
+}

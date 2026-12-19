@@ -36,7 +36,7 @@ export default function ReportsPage() {
   const [period, setPeriod] = useState(REPORTING_PERIODS[3]);
   const [generatedAt, setGeneratedAt] = useState(() => new Date().toLocaleTimeString());
 
-  const activeFactor = emissionFactors[0]?.factorValue ?? 0.71;
+  const activeFactor = emissionFactors[0]?.factorValue ?? null;
 
   const getUserName = useCallback(
     (id) => usersList.find((u) => u.userId === id)?.fullName || `User #${id}`,
@@ -153,14 +153,22 @@ export default function ReportsPage() {
     const rows = periodSlice.map((m) => [
       m.fullMonth,
       m.generation,
-      Math.round(estimateCo2AvoidedKg(m.generation, activeFactor)),
+      activeFactor !== null ? Math.round(estimateCo2AvoidedKg(m.generation, activeFactor)) : 'Factor Not Configured',
       `${Math.min(100, Math.round((m.generation / Math.max(1, m.consumption)) * 100))}%`,
     ]);
-    const totalCo2 = periodSlice.reduce((s, m) => s + estimateCo2AvoidedKg(m.generation, activeFactor), 0);
+    const totalCo2 =
+      activeFactor !== null
+        ? periodSlice.reduce((s, m) => s + estimateCo2AvoidedKg(m.generation, activeFactor), 0)
+        : null;
     return {
       headers,
       rows,
-      summary: [['Est. Total CO2e Avoided', `${formatNumber(totalCo2, 0)} kg`]],
+      summary: [
+        [
+          'Est. Total CO2e Avoided',
+          totalCo2 !== null ? `${formatNumber(totalCo2, 0)} kg` : 'Unavailable (No emission factor configured)',
+        ],
+      ],
     };
   }, [reportType, period, liveMonthlySeries, installations, readings, readingReviews, usersList, activeFactor, getUserName, getInstallationName]);
 

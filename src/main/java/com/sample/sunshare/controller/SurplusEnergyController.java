@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.SurplusEnergy;
+import com.sample.sunshare.security.AuthContextHolder;
 import com.sample.sunshare.service.SurplusEnergyService;
 
 @RestController
@@ -27,7 +28,7 @@ public class SurplusEnergyController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<SurplusEnergy> getSurplusByUser(
             @PathVariable long userId) {
-
+        AuthContextHolder.requireSelfOrCoordinator(userId);
         SurplusEnergy surplus =
                 surplusEnergyService.getSurplusByUser(userId);
 

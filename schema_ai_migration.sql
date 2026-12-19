@@ -1,0 +1,78 @@
+-- SunShare AI / ML Integration Non-Destructive Schema Migration
+-- Safe to run multiple times (idempotent). Does not alter existing tables.
+
+CREATE TABLE IF NOT EXISTS `ai_anomaly_alerts` (
+  `alert_id` BIGINT NOT NULL AUTO_INCREMENT,
+  `reading_id` BIGINT NOT NULL,
+  `user_id` BIGINT NOT NULL,
+  `installation_id` BIGINT DEFAULT NULL,
+  `community_id` BIGINT NOT NULL,
+  `anomaly_detected` TINYINT(1) NOT NULL DEFAULT 0,
+  `anomaly_score` DECIMAL(8,4) DEFAULT NULL,
+  `score_direction` VARCHAR(64) DEFAULT 'higher_means_more_anomalous',
+  `model_version` VARCHAR(40) DEFAULT NULL,
+  `model_mode` VARCHAR(64) DEFAULT NULL,
+  `requires_review` TINYINT(1) NOT NULL DEFAULT 0,
+  `flags_json` TEXT,
+  `explanation` TEXT,
+  `review_status` VARCHAR(30) NOT NULL DEFAULT 'PENDING_REVIEW',
+  `reviewed_by` BIGINT DEFAULT NULL,
+  `review_notes` TEXT,
+  `reviewed_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`alert_id`),
+  UNIQUE KEY `uq_ai_anomaly_reading_id` (`reading_id`),
+  KEY `idx_ai_anomaly_user` (`user_id`),
+  KEY `idx_ai_anomaly_community` (`community_id`),
+  KEY `idx_ai_anomaly_status` (`review_status`),
+  CONSTRAINT `fk_ai_anomaly_reading` FOREIGN KEY (`reading_id`) REFERENCES `energy_readings` (`reading_id`),
+  CONSTRAINT `fk_ai_anomaly_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `fk_ai_anomaly_community` FOREIGN KEY (`community_id`) REFERENCES `communities` (`community_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `ai_prediction_logs` (
+  `prediction_id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `installation_id` BIGINT DEFAULT NULL,
+  `community_id` BIGINT DEFAULT NULL,
+  `prediction_type` VARCHAR(30) NOT NULL,
+  `target_year` INT NOT NULL,
+  `target_month` INT NOT NULL,
+  `predicted_kwh` DECIMAL(12,2) DEFAULT NULL,
+  `lower_bound_kwh` DECIMAL(12,2) DEFAULT NULL,
+  `upper_bound_kwh` DECIMAL(12,2) DEFAULT NULL,
+  `model_version` VARCHAR(40) DEFAULT NULL,
+  `model_mode` VARCHAR(64) DEFAULT NULL,
+  `fallback_used` TINYINT(1) NOT NULL DEFAULT 0,
+  `weather_source` VARCHAR(80) DEFAULT NULL,
+  `explanation` TEXT,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`prediction_id`),
+  KEY `idx_ai_pred_user_type_period` (`user_id`, `prediction_type`, `target_year`, `target_month`),
+  KEY `idx_ai_pred_inst` (`installation_id`),
+  CONSTRAINT `fk_ai_pred_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `ai_recommendations` (
+  `recommendation_id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `installation_id` BIGINT DEFAULT NULL,
+  `community_id` BIGINT DEFAULT NULL,
+  `prediction_period` VARCHAR(16) NOT NULL,
+  `rec_type` VARCHAR(64) NOT NULL,
+  `priority` VARCHAR(20) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `explanation` TEXT NOT NULL,
+  `suggested_action` TEXT,
+  `evidence_basis` VARCHAR(255) DEFAULT NULL,
+  `supporting_metrics_json` TEXT,
+  `disclaimer` TEXT,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+  `dismissed_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`recommendation_id`),
+  KEY `idx_ai_rec_user_status` (`user_id`, `status`),
+  KEY `idx_ai_rec_community` (`community_id`),
+  CONSTRAINT `fk_ai_rec_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

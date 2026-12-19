@@ -85,6 +85,12 @@ public class EnergyRequestService {
                     "Required until date cannot be before request date");
         }
 
+        if (energyRequestDAO.existsActiveRequest(
+                request.getUserId(), request.getCommunityId(), requestDate)) {
+            throw new IllegalArgumentException(
+                    "An active energy request already exists for this community and date");
+        }
+
         // Save request
         int result = energyRequestDAO.addRequest(request);
 

@@ -29,9 +29,9 @@ export default function EnergyAnalytics() {
   const { readings, emissionFactors } = useAppData();
   const [period, setPeriod] = useState('All Recorded');
 
-  const activeFactor = emissionFactors[0]?.factorValue ?? 0.71;
-  const myReadings = readings.filter((r) => r.userId === user?.userId);
-  const fullSeries = buildMonthlyReadingSeries(myReadings);
+  const activeFactor = emissionFactors[0]?.factorValue ?? null;
+  const myReadings = readings.filter((r) => r.userId === user?.userId && r.status === 'APPROVED');
+  const fullSeries = buildMonthlyReadingSeries(myReadings, true);
 
   const data =
     period === 'Last 3 Months'
@@ -85,10 +85,18 @@ export default function EnergyAnalytics() {
         />
         <StatCard
           label="Est. CO₂ Emissions Avoided"
-          value={`${formatNumber(estimateCo2AvoidedKg(totalGen, activeFactor), 0)} kg`}
+          value={
+            activeFactor !== null
+              ? `${formatNumber(estimateCo2AvoidedKg(totalGen, activeFactor), 0)} kg`
+              : 'Not Configured'
+          }
           icon={Leaf}
           color="green"
-          subtitle={`factor: ${activeFactor} ${emissionFactors[0]?.unit || 'kg CO2e/kWh'}`}
+          subtitle={
+            activeFactor !== null
+              ? `factor: ${activeFactor} ${emissionFactors[0]?.unit || 'kg CO2e/kWh'}`
+              : 'Configure an emission factor to estimate CO₂'
+          }
         />
       </div>
 

@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.EnergyRequest;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
+import com.sample.sunshare.security.ForbiddenException;
 import com.sample.sunshare.service.EnergyRequestService;
 
 @RestController
@@ -21,6 +24,11 @@ public class EnergyRequestController {
     @PostMapping
     public ResponseEntity<String> createRequest(
             @RequestBody EnergyRequest request) {
+
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        if (!caller.isCoordinator()) {
+            request.setUserId(caller.userId());
+        }
 
         try {
             String result =
@@ -60,6 +68,7 @@ public class EnergyRequestController {
     public List<EnergyRequest> getRequestsByUser(
             @PathVariable long userId) {
 
+        AuthContextHolder.requireSelfOrCoordinator(userId);
         return energyRequestService.getRequestsByUser(userId);
     }
 
@@ -76,6 +85,16 @@ public class EnergyRequestController {
     public ResponseEntity<String> updateRequestStatus(
             @PathVariable long id,
             @RequestParam String status) {
+
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        EnergyRequest existing = energyRequestService.getRequestById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        boolean isSelfCancel = existing.getUserId() == caller.userId() && "CANCELLED".equalsIgnoreCase(status);
+        if (!caller.isCoordinator() && !isSelfCancel) {
+            throw new ForbiddenException("Only a coordinator can approve, reject, or allocate requests.");
+        }
 
         try {
             String result =

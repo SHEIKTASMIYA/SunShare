@@ -7,7 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.sample.sunshare.dto.UserAdminDTO;
+import com.sample.sunshare.dto.UserDirectoryDTO;
+import com.sample.sunshare.dto.UserProfileDTO;
 import com.sample.sunshare.model.User;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
 import com.sample.sunshare.service.UserService;
 
 @RestController
@@ -17,25 +22,35 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    // Get all users
+    // Get all users (COORDINATOR only — administrative view without credentials)
     @GetMapping
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
+    public List<UserAdminDTO> getAllUsers() {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
+        return userService.getAllAdminUsers();
     }
 
-    // Get user by ID
+    // Minimal community directory (authenticated users — userId and displayName only)
+    @GetMapping("/directory")
+    public List<UserDirectoryDTO> getUserDirectory() {
+        AuthContextHolder.requireUser();
+        return userService.getUserDirectory();
+    }
+
+    // Get user profile by ID (self or COORDINATOR only)
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable long id) {
-        User user = userService.getUserById(id);
-        if (user == null) {
+    public ResponseEntity<UserProfileDTO> getUserById(@PathVariable long id) {
+        AuthContextHolder.requireSelfOrCoordinator(id);
+        UserProfileDTO profile = userService.getProfileById(id);
+        if (profile == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(profile);
     }
 
     // Register user
     @PostMapping
     public ResponseEntity<String> addUser(@RequestBody User user) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         if (userService.emailExists(user.getEmail())) {
             return ResponseEntity.status(409).body("Email already registered");
         }
@@ -51,7 +66,12 @@ public class UserController {
     public ResponseEntity<String> updateUser(
             @PathVariable long id,
             @RequestBody User user) {
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        AuthContextHolder.requireSelfOrCoordinator(id);
         user.setUserId(id);
+        if (!caller.isCoordinator()) {
+            user.setRole(caller.role());
+        }
         int result = userService.updateUser(user);
         if (result > 0) {
             return ResponseEntity.ok("User updated successfully");
@@ -64,6 +84,7 @@ public class UserController {
     public ResponseEntity<String> updateAccountStatus(
             @PathVariable long id,
             @RequestParam String status) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             int result = userService.updateAccountStatus(id, status);
             if (result > 0) {
@@ -80,6 +101,7 @@ public class UserController {
     public ResponseEntity<String> changePassword(
             @PathVariable long id,
             @RequestBody Map<String, String> payload) {
+        AuthContextHolder.requireSelfOrCoordinator(id);
         try {
             int result = userService.changePassword(
                     id,
@@ -97,6 +119,7 @@ public class UserController {
     // Delete user
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable long id) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         int result = userService.deleteUser(id);
         if (result > 0) {
             return ResponseEntity.ok("User deleted successfully");

@@ -10,6 +10,7 @@ public class User {
     private String phoneNumber;
     private String role;
     private String accountStatus;
+    private String authToken;
 
     public long getUserId() {
         return userId;
@@ -65,5 +66,13 @@ public class User {
 
     public void setAccountStatus(String accountStatus) {
         this.accountStatus = accountStatus;
+    }
+
+    public String getAuthToken() {
+        return authToken;
+    }
+
+    public void setAuthToken(String authToken) {
+        this.authToken = authToken;
     }
 }

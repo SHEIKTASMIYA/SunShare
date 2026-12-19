@@ -109,9 +109,10 @@ export function formatMonthLabel(ym) {
   return d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
 }
 
-export function buildMonthlyReadingSeries(readings = []) {
+export function buildMonthlyReadingSeries(readings = [], approvedOnly = true) {
   const byMonth = {};
   readings.forEach((r) => {
+    if (approvedOnly && r.status !== 'APPROVED') return;
     const key = r.periodStart ? String(r.periodStart).slice(0, 7) : null;
     if (!key) return;
     if (!byMonth[key]) {

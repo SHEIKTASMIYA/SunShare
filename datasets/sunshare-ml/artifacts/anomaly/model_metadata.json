@@ -1,0 +1,96 @@
+{
+  "model_name": "SunShare Anomaly Detection (Interval Research Model + Monthly Fallback)",
+  "model_version": "1.0.0",
+  "model_type": "IsolationForest (RobustScaler Pipeline)",
+  "training_dataset": "smart_meter_data.csv",
+  "training_date": "2026-12-18T17:57:04.457540+00:00",
+  "live_inference_mode": "monthly_statistical_fallback (interval IsolationForest exposed separately for research mode only)",
+  "production_ready": false,
+  "ordered_features": [
+    "Electricity_Consumed",
+    "Temperature",
+    "Humidity",
+    "Wind_Speed",
+    "Avg_Past_Consumption",
+    "consumption_minus_past_avg",
+    "consumption_abs_dev_from_past",
+    "consumption_ratio_to_past",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "target_excluded_from_features": true,
+  "units": "unitless normalized [0, 1] \u2014 undocumented physical units in source dataset",
+  "expected_input_range": {
+    "Electricity_Consumed": [
+      0.0,
+      1.0
+    ],
+    "Temperature": [
+      0.0,
+      1.0
+    ],
+    "Humidity": [
+      0.0,
+      1.0
+    ],
+    "Wind_Speed": [
+      0.0,
+      1.0
+    ],
+    "Avg_Past_Consumption": [
+      0.0,
+      1.0
+    ]
+  },
+  "score_direction": "higher_means_more_anomalous",
+  "contamination_used": 0.05,
+  "train_ground_truth_anomaly_rate": 0.0471,
+  "split_strategy": "chronological 70/30 (3500 train / 1500 test)",
+  "metrics_test": {
+    "isolation_forest": {
+      "precision": 0.4835,
+      "recall": 0.5176,
+      "f1": 0.5,
+      "roc_auc": 0.9445,
+      "pr_auc": 0.5454,
+      "tn": 1368,
+      "fp": 47,
+      "fn": 41,
+      "tp": 44,
+      "support_positive": 85,
+      "support_total": 1500
+    },
+    "zscore_baseline_eval_only": {
+      "precision": 0.5176,
+      "recall": 0.5176,
+      "f1": 0.5176,
+      "roc_auc": 0.8221,
+      "pr_auc": 0.4625,
+      "tn": 1374,
+      "fp": 41,
+      "fn": 41,
+      "tp": 44,
+      "support_positive": 85,
+      "support_total": 1500
+    },
+    "supervised_rf_benchmark_eval_only": {
+      "precision": 0.9403,
+      "recall": 0.7412,
+      "f1": 0.8289,
+      "roc_auc": 0.9978,
+      "pr_auc": 0.9566,
+      "tn": 1411,
+      "fp": 4,
+      "fn": 22,
+      "tp": 63,
+      "support_positive": 85,
+      "support_total": 1500
+    }
+  },
+  "limitations": [
+    "Source dataset has 30-minute normalized [0,1] values with undocumented physical units.",
+    "Cannot validly ingest raw SunShare monthly kWh totals directly into the fitted IsolationForest.",
+    "Live monthly endpoint uses transparent statistical/rule checks and always sets requires_review=true when flagged.",
+    "Real approved SunShare monthly readings are required before training a production monthly anomaly model."
+  ]
+}

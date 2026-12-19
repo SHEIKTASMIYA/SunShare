@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.CommunityMember;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
 import com.sample.sunshare.service.CommunityMemberService;
 
 @RestController
@@ -66,6 +68,10 @@ public class CommunityMemberController {
     // Join a community
     @PostMapping
     public ResponseEntity<?> addMember(@RequestBody CommunityMember member) {
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        if (!caller.isCoordinator()) {
+            member.setUserId(caller.userId());
+        }
         try {
             communityMemberService.addMember(member);
             return ResponseEntity.ok("User joined community successfully");
@@ -80,6 +86,7 @@ public class CommunityMemberController {
     public ResponseEntity<?> updateMembershipStatus(
             @PathVariable long id,
             @RequestParam String status) {
+        AuthContextHolder.requireAnyRole("COORDINATOR");
         try {
             communityMemberService.updateMembershipStatus(id, status);
             return ResponseEntity.ok("Membership status updated successfully");
@@ -92,6 +99,10 @@ public class CommunityMemberController {
     // Remove membership
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteMember(@PathVariable long id) {
+        CommunityMember existing = communityMemberService.getMemberById(id);
+        if (existing != null) {
+            AuthContextHolder.requireSelfOrCoordinator(existing.getUserId());
+        }
         try {
             communityMemberService.deleteMember(id);
             return ResponseEntity.ok("Membership removed successfully");

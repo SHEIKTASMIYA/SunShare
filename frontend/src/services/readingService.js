@@ -16,6 +16,11 @@ export const readingService = {
     return data;
   },
 
+  async getDataQuality(params = {}) {
+    const { data } = await api.get('/api/readings/quality', { params });
+    return data;
+  },
+
   async create(payload) {
     const { data } = await api.post('/api/readings', payload);
     return data;

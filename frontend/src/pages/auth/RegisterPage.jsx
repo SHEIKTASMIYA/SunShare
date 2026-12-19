@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
-import AuthLayout from '../../layouts/AuthLayout';
 import BrandLogo from '../../components/common/BrandLogo';
 import FormInput from '../../components/forms/FormInput';
 import { useAuth } from '../../hooks/useAuth';
@@ -62,8 +61,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthLayout wide>
-      <div className="mb-4">
+    <main className="login-viewport">
+      <div className="login-card login-card-wide">
+        <div className="mb-4">
         <BrandLogo />
         <h2 style={{ fontSize: '1.45rem', marginTop: 16 }}>Join SunShare Cooperative</h2>
         <p className="text-muted mt-1">
@@ -176,6 +176,7 @@ export default function RegisterPage() {
           Sign in
         </Link>
       </p>
-    </AuthLayout>
+      </div>
+    </main>
   );
 }

@@ -1,0 +1,20 @@
+{
+  "rules_version": "1.0.0",
+  "description": "Transparent hybrid recommendation rules for SunShare. Uses forecasts, approved monthly readings, anomaly flags, and installation context. Does NOT assume appliance-level telemetry, physical electricity transfer, or guaranteed bill savings.",
+  "thresholds": {
+    "consumption_spike_pct": 15.0,
+    "consumption_high_spike_pct": 30.0,
+    "consumption_drop_pct": -20.0,
+    "generation_shortfall_pct": -20.0,
+    "generation_severe_shortfall_pct": -35.0,
+    "surplus_ratio_threshold": 1.15,
+    "surplus_min_kwh": 30.0,
+    "deficit_ratio_threshold": 0.70,
+    "min_history_months_for_trend": 3,
+    "low_specific_yield_kwh_per_kw_day": 2.5,
+    "high_specific_yield_kwh_per_kw_day": 5.5
+  },
+  "priority_order": ["HIGH", "MEDIUM", "LOW"],
+  "max_recommendations": 6,
+  "platform_disclaimer": "Recommendations are informational estimates based on provided readings and model outputs. SunShare does not physically transfer electricity, trade electricity, control the grid, or guarantee bill/carbon savings."
+}

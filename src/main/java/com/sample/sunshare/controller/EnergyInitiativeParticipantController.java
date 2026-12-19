@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sample.sunshare.model.EnergyInitiativeParticipant;
+import com.sample.sunshare.security.AuthContextHolder;
+import com.sample.sunshare.security.AuthenticatedUser;
 import com.sample.sunshare.service.EnergyInitiativeParticipantService;
 
 @RestController
@@ -54,6 +56,10 @@ public class EnergyInitiativeParticipantController {
     @PostMapping
     public ResponseEntity<String> addParticipant(
             @RequestBody EnergyInitiativeParticipant participant) {
+        AuthenticatedUser caller = AuthContextHolder.requireUser();
+        if (!caller.isCoordinator()) {
+            participant.setUserId(caller.userId());
+        }
         try {
             participantService.addParticipant(participant);
 
@@ -70,6 +76,10 @@ public class EnergyInitiativeParticipantController {
             @PathVariable long id,
             @RequestParam String status) {
         try {
+            EnergyInitiativeParticipant existing = participantService.getParticipantById(id);
+            if (existing != null) {
+                AuthContextHolder.requireSelfOrCoordinator(existing.getUserId());
+            }
             int result = participantService.updateParticipationStatus(id, status);
 
             if (result > 0) {
@@ -87,6 +97,10 @@ public class EnergyInitiativeParticipantController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteParticipant(@PathVariable long id) {
         try {
+            EnergyInitiativeParticipant existing = participantService.getParticipantById(id);
+            if (existing != null) {
+                AuthContextHolder.requireSelfOrCoordinator(existing.getUserId());
+            }
             int result = participantService.deleteParticipant(id);
 
             if (result > 0) {

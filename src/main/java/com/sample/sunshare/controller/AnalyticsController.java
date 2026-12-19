@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.sample.sunshare.security.AuthContextHolder;
 import com.sample.sunshare.service.AnalyticsService;
 
 @RestController
@@ -31,7 +32,7 @@ public class AnalyticsController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<Map<String, Object>> getUserEnergySummary(
             @PathVariable Long userId) {
-
+        AuthContextHolder.requireSelfOrCoordinator(userId);
         return ResponseEntity.ok(
             analyticsService.getUserEnergySummary(userId)
         );

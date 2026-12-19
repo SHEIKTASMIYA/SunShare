@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, Plus, AlertCircle } from 'lucide-react';
 import DataTable from '../../components/tables/DataTable';
@@ -9,6 +9,7 @@ import Pagination from '../../components/common/Pagination';
 import Modal from '../../components/common/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { useAppData } from '../../hooks/useAppData';
+import { readingService } from '../../services/readingService';
 import {
   formatKwh,
   formatDate,
@@ -29,8 +30,25 @@ export default function MyReadingsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedReading, setSelectedReading] = useState(null);
+  const [qualitySummary, setQualitySummary] = useState([]);
 
   const isProsumer = user?.role === ROLES.PROSUMER;
+
+  useEffect(() => {
+    let active = true;
+    if (!isProsumer || !user?.userId) return undefined;
+    readingService
+      .getDataQuality()
+      .then((res) => {
+        if (active && Array.isArray(res)) setQualitySummary(res);
+      })
+      .catch(() => {
+        // Non-blocking quality indicator
+      });
+    return () => {
+      active = false;
+    };
+  }, [isProsumer, user?.userId]);
 
   const getAssetLabel = useCallback(
     (r) => {
@@ -144,6 +162,35 @@ export default function MyReadingsPage() {
           {isProsumer ? 'Submit Energy Reading' : 'Submit Consumption'}
         </button>
       </div>
+
+      {isProsumer && qualitySummary.length > 0 && (
+        <div className="card" style={{ padding: '14px 18px' }}>
+          <div style={{ fontWeight: 700, marginBottom: 8 }}>Reading Completeness & Missing Periods</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+            {qualitySummary.map((q) => (
+              <div
+                key={q.installationId}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--color-border)',
+                  background: 'var(--color-surface-muted)',
+                  fontSize: '0.84rem',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                  <span>{q.installationName}</span>
+                  <span>{q.completenessPct}%</span>
+                </div>
+                <div style={{ color: 'var(--color-text-muted)', marginTop: 4 }}>
+                  Approved: {q.approvedMonths?.length || 0} · Missing: {q.missingMonths?.length || 0}
+                  {q.missingMonths?.length > 0 ? ` (${q.missingMonths.slice(0, 3).join(', ')})` : ''}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <div className="toolbar">

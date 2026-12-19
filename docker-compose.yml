@@ -1,0 +1,91 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sunshare-mysql
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: sunshare_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sunshare_backup.sql:/docker-entrypoint-initdb.d/sunshare_backup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - sunshare-network
+
+  ml-service:
+    build:
+      context: ./datasets/sunshare-ml
+      dockerfile: Dockerfile
+    container_name: sunshare-ml
+    restart: unless-stopped
+    environment:
+      SUNSHARE_REQUIRE_API_KEY: "true"
+      SUNSHARE_INTERNAL_API_KEY: ${SUNSHARE_INTERNAL_API_KEY}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - sunshare-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sunshare-backend
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sunshare_db?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SUNSHARE_ML_BASE_URL: http://ml-service:8000
+      SUNSHARE_ML_INTERNAL_API_KEY: ${SUNSHARE_INTERNAL_API_KEY}
+      SUNSHARE_AUTH_TOKEN_SECRET: ${SUNSHARE_AUTH_TOKEN_SECRET}
+      WEATHER_API_KEY: ${WEATHER_API_KEY}
+    networks:
+      - sunshare-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sunshare-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - sunshare-network
+
+volumes:
+  mysql_data:
+
+networks:
+  sunshare-network:
+    driver: bridge
